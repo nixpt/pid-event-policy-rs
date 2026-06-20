@@ -1,0 +1,13 @@
+/target
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+id_rsa*
+id_ed25519*
+id_ecdsa*
+credentials*.json
+.netrc
+secrets.json

@@ -1,0 +1,9 @@
+[package]
+name = "pid-event-policy"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Per-PID stats accumulator + threshold-based one-shot decision policy"
+repository = "https://github.com/nixpt/pid-event-policy"
+
+[dependencies]

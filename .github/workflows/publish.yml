@@ -1,0 +1,56 @@
+name: publish
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      verify_auth:
+        description: "Only verify crates.io Trusted Publishing OIDC exchange (no upload)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: crates.io trusted publishing token
+        id: auth
+        uses: rust-lang/crates-io-auth-action@v1
+        continue-on-error: true
+
+      - name: report trusted publishing status (verify_auth)
+        if: inputs.verify_auth == true
+        env:
+          TP_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          if [ -n "$TP_TOKEN" ]; then
+            echo "trusted publishing OK: crates.io issued a short-lived token to this workflow"
+          else
+            echo "::error::trusted publishing FAILED: configure Trusted Publishing on crates.io (repo nixpt/pid-event-policy-rs, workflow publish.yml)"
+            exit 1
+          fi
+
+      - name: publish
+        if: inputs.verify_auth != true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token || secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          if [ -z "$CARGO_REGISTRY_TOKEN" ]; then
+            echo "::error::no crates.io credential: configure Trusted Publishing for publish.yml or add CARGO_REGISTRY_TOKEN"
+            exit 1
+          fi
+          cargo publish

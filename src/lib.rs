@@ -4,10 +4,9 @@
 //! one crosses a threshold, remember the decision so we don't re-emit it"
 //! core policy loop in any "mark hot processes" BPF consumer.
 //!
-//! Extracted from an internal BPF daemon. The crate knows
-//! nothing about application-specific storage or compression internals; it just provides the generic
-//! `get_or_insert_with` + `decide` pair that the daemon (and any future
-//! analog) can build on.
+//! The crate knows nothing about application-specific event types or storage;
+//! it just provides the generic `get_or_insert_with` + `decide` pair that a
+//! daemon can build on.
 //!
 //! # Example
 //!
@@ -47,9 +46,8 @@ pub struct Thresholds {
 }
 
 impl Default for Thresholds {
-    /// `u64::MAX` for both — i.e. decisions never fire unless the caller
-    /// configures tighter thresholds. Lets callers construct a policy and
-    /// later set thresholds via `with_thresholds`.
+    /// `u64::MAX` for both, so ordinary counters never trigger a decision
+    /// unless the caller configures tighter thresholds in `new`.
     fn default() -> Self {
         Self {
             page_faults: u64::MAX,

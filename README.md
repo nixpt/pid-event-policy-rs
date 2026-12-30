@@ -6,10 +6,9 @@ A small generic helper for "observe events keyed by PID, decide when one
 crosses a threshold, remember the decision so we don't re-emit it" — the
 core policy loop in any "mark hot processes" BPF consumer.
 
-Extracted from an internal BPF daemon. The crate knows
-nothing about application-specific storage or compression internals; it just provides the generic
-`get_or_insert` + `decide` pair that the daemon (and any future
-analog) can build on.
+The crate knows nothing about application-specific event types or storage;
+it just provides the generic `get_or_insert_with` + `decide` pair that a
+daemon can build on.
 
 ## API
 
@@ -37,7 +36,8 @@ if let Some(decision) = policy.decide(pid) {
 ```
 
 `decide` is **one-shot**: once a PID emits a decision, subsequent calls for
-the same PID return `None` until `reset` is called.
+the same PID return `None` until `reset_decision` or `reset_decisions` is
+called.
 
 ## Generics
 
@@ -46,3 +46,11 @@ the same PID return `None` until `reset` is called.
 - `S: PidStats` — the per-key accumulator. Must be `Default` (or
   constructible via the closure passed to `get_or_insert_with`) and expose
   the three counters via the `PidStats` trait.
+
+## Key lifetime
+
+`PidPolicy` keeps one stats entry and one decided marker per key. In a
+long-running monitor, prune exited keys via `stats_mut()` and call
+`reset_decision(key)` / `reset_decisions()` when a key is reused; otherwise
+memory grows with key churn and a reused PID inherits stale counters and
+decision state.

@@ -4,6 +4,17 @@ version = "0.1.1"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "Per-PID stats accumulator + threshold-based one-shot decision policy"
-repository = "https://github.com/nixpt/pid-event-policy"
+repository = "https://github.com/nixpt/pid-event-policy-rs"
+readme = "README.md"
+keywords = ["pid", "policy", "bpf", "metrics", "threshold"]
+categories = ["algorithms", "data-structures"]
+include = [
+    "src/**",
+    "Cargo.toml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+]
 
 [dependencies]
